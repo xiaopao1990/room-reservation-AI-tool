@@ -1,0 +1,48 @@
+{
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "venv",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ],
+      "runtime": "python312"
+    }
+  ],
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "cleanUrls": true,
+    "rewrites": [
+      {
+        "source": "/chat",
+        "function": "chat_api",
+        "region": "us-central1"
+      },
+      {
+        "source": "/management",
+        "destination": "/management.html"
+      },
+      {
+        "source": "/summary",
+        "destination": "/summary.html"
+      },
+      {
+        "source": "/admin-auth",
+        "destination": "/admin-auth.html"
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

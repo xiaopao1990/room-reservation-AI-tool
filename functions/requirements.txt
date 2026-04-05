@@ -1,0 +1,4 @@
+firebase-functions
+fastapi
+mangum
+# No need for uvicorn in producton cloud functions

@@ -1,0 +1,19 @@
+# Firebase
+.firebase/
+firebaselog.txt
+firebase-debug.log
+.firebaserc
+
+# Python
+functions/venv/
+functions/__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
