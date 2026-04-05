@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Church Room AI Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        // Immediate auth check to prevent unauthorized access
+        (function () {
+            const authenticated = sessionStorage.getItem('authenticated');
+            const authTime = sessionStorage.getItem('authTime');
+            let isAuthValid = authenticated === 'true';
+
+            if (isAuthValid && authTime) {
+                const now = Date.now();
+                const sessionAge = now - parseInt(authTime);
+                const maxAge = 24 * 60 * 60 * 1000; // 24 hours
+                if (sessionAge > maxAge) isAuthValid = false;
+            }
+
+            if (!isAuthValid) {
+                // Redirect to the main site's auth page
+                window.location.href = '../auth.html';
+            }
+        })();
+    </script>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #1a1a1a;
+            --accent-color: #000000;
+            --border-color: #e5e5e5;
+            --chat-bg: #f9f9f9;
+            --message-user: #000000;
+            --message-user-text: #ffffff;
+            --message-ai: #ffffff;
+            --message-ai-text: #1a1a1a;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        #chat-window {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            background-color: var(--chat-bg);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background-color: var(--message-user);
+            color: var(--message-user-text);
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+            background-color: var(--message-ai);
+            color: var(--message-ai-text);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 4px;
+            white-space: pre-wrap;
+        }
+
+        /* Inline Choice Buttons */
+        .choice-container {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .choice-btn {
+            padding: 8px 16px;
+            border: 1px solid #000;
+            background: #fff;
+            color: #000;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .choice-btn:hover {
+            background: #000;
+            color: #fff;
+        }
+
+        .typing-indicator {
+            align-self: flex-start;
+            padding: 12px 18px;
+            background: transparent;
+            font-size: 0.8rem;
+            color: #666;
+            display: none;
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            background: #666;
+            border-radius: 50%;
+            margin-right: 4px;
+            animation: blink 1s infinite alternate;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes blink {
+            from {
+                opacity: 0.3;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .input-area {
+            padding: 20px 24px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: var(--bg-color);
+            opacity: 0.5;
+            pointer-events: none;
+            /* Disabled until language selected */
+            transition: opacity 0.3s;
+        }
+
+        .input-area.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .example-chip {
+            padding: 6px 14px;
+            background: #f0f0f0;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .example-chip:hover {
+            background: #e0e0e0;
+            border-color: #ccc;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            outline: none;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--accent-color);
+        }
+
+        button {
+            padding: 10px 24px;
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            border-radius: 24px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Scrollbar Styling */
+        #chat-window::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #chat-window::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #chat-window::-webkit-scrollbar-thumb {
+            background: #d1d1d1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" id="app-container">
+        <header>
+            <h1 id="header-title">Church Room Assistant / 助手</h1>
+        </header>
+        <div id="chat-window">
+            <!-- Initial selection message will be injected here -->
+        </div>
+        <div class="typing-indicator" id="typing">
+            <span id="thinking-text">Thinking...</span>
+            <div style="display:inline-block"><span></span><span></span><span></span></div>
+        </div>
+        <div class="input-area" id="input-area">
+            <div class="examples" id="example-list">
+                <!-- Examples injected by JS -->
+            </div>
+            <div class="input-row">
+                <input type="text" id="user-input" placeholder="Select language first... / 请先选择语言..."
+                    autocomplete="off">
+                <button id="send-btn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatWindow = document.getElementById('chat-window');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const typingIndicator = document.getElementById('typing');
+        const inputArea = document.getElementById('input-area');
+        const headerTitle = document.getElementById('header-title');
+        const exampleList = document.getElementById('example-list');
+        const thinkingText = document.getElementById('thinking-text');
+
+        let conversationHistory = [];
+        let currentLanguage = null;
+
+        const TRANSLATIONS = {
+            'English': {
+                header: 'Church Room Assistant',
+                welcome: 'Great! We will speak in English. How can I help you with reservations or room information today?',
+                placeholder: 'Type your question here...',
+                send: 'Send',
+                thinking: 'Thinking...',
+                examples: [
+                    'What rooms do you have?',
+                    'Capacity of room 006?',
+                    'Available room for 11 people next Friday?',
+                    'Reservations by Jack?',
+                    'Bible study reservations?'
+                ],
+                frozen: 'AI chat is frozen, please wait for 5 minutes and try again.',
+                frequent: "Please don't send questions too frequently (wait 5 seconds)."
+            },
+            '中文': {
+                header: '教会房间预约助手',
+                welcome: '好的，我们将按中文交流。请问今天有什么可以帮您的查询吗？',
+                placeholder: '在此输入您的问题...',
+                send: '发送',
+                thinking: '正在思考...',
+                examples: [
+                    '有什么房间？',
+                    '006房的人数上限？',
+                    '下周五有11人的空房吗？',
+                    '查询 Jack 的预约？',
+                    '查询 迦密团契 的预约？'
+                ],
+                frozen: 'AI聊天目前已锁定，请等待5分钟后再试。',
+                frequent: '请不要频繁发送问题（请等待5秒）。'
+            }
+        };
+
+        // Initialize chat with language choice
+        window.onload = () => {
+            const welcomeDiv = document.createElement('div');
+            welcomeDiv.className = 'message ai-message';
+            welcomeDiv.innerHTML = `
+                <div>Hello! Would you like to speak in English or 中文? / 您好！您想用英文还是中文交流？</div>
+                <div class="choice-container" id="initial-choice">
+                    <button class="choice-btn" onclick="selectLanguage('English')">English</button>
+                    <button class="choice-btn" onclick="selectLanguage('中文')">中文</button>
+                </div>
+            `;
+            chatWindow.appendChild(welcomeDiv);
+        };
+
+        function selectLanguage(lang) {
+            currentLanguage = lang;
+            const t = TRANSLATIONS[lang];
+
+            // Remove choice buttons from the first message
+            const choiceContainer = document.getElementById('initial-choice');
+            if (choiceContainer) choiceContainer.remove();
+
+            // Update UI Labels
+            headerTitle.textContent = t.header;
+            userInput.placeholder = t.placeholder;
+            sendBtn.textContent = t.send;
+            thinkingText.textContent = t.thinking;
+            inputArea.classList.add('active');
+
+            // Update Examples
+            exampleList.innerHTML = '';
+            t.examples.forEach(ex => {
+                const chip = document.createElement('div');
+                chip.className = 'example-chip';
+                chip.textContent = ex;
+                chip.onclick = () => sendMessage(ex);
+                exampleList.appendChild(chip);
+            });
+
+            // AI Acknowledgement
+            addMessage(lang === 'English' ? "I'd like to use English." : "我想用中文交流。", 'user');
+            setTimeout(() => {
+                addMessage(t.welcome, 'ai');
+            }, 400);
+        }
+
+        function addMessage(text, role) {
+            const div = document.createElement('div');
+            div.className = `message ${role}-message`;
+            div.textContent = text;
+            chatWindow.appendChild(div);
+            requestAnimationFrame(() => {
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            });
+        }
+
+        function checkRateLimit() {
+            const lockTime = sessionStorage.getItem('chat_lock_time');
+            const lastTime = sessionStorage.getItem('chat_last_time');
+            let count = parseInt(sessionStorage.getItem('chat_count') || '0');
+            const now = Date.now();
+
+            // 1. Frequency Check (5 seconds)
+            if (lastTime) {
+                const timeSinceLast = now - parseInt(lastTime);
+                if (timeSinceLast < 5000) return 'frequent';
+            }
+
+            // 2. Lock check (5 minutes)
+            if (lockTime) {
+                const timePassed = now - parseInt(lockTime);
+                const cooldown = 5 * 60 * 1000;
+                if (timePassed < cooldown) return 'frozen';
+                // Lock expired
+                sessionStorage.removeItem('chat_lock_time');
+                sessionStorage.setItem('chat_count', '0');
+            }
+
+            // 3. Count check (7 questions)
+            if (count >= 7) {
+                sessionStorage.setItem('chat_lock_time', now.toString());
+                return 'frozen';
+            }
+
+            return 'ok';
+        }
+
+        async function sendMessage(textOverride = null) {
+            if (!currentLanguage) return;
+
+            const limitStatus = checkRateLimit();
+            if (limitStatus !== 'ok') {
+                const errorMsg = TRANSLATIONS[currentLanguage][limitStatus];
+                addMessage(errorMsg, 'ai');
+                if (limitStatus === 'frozen') {
+                    userInput.disabled = true;
+                    sendBtn.disabled = true;
+                }
+                return;
+            }
+
+            const message = textOverride || userInput.value.trim();
+            if (!message) return;
+
+            // Mark time of attempt
+            sessionStorage.setItem('chat_last_time', Date.now().toString());
+
+            addMessage(message, 'user');
+            if (!textOverride) userInput.value = '';
+
+            typingIndicator.style.display = 'block';
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+
+            // Timeout Logic
+            const timeoutPromise = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('TIMEOUT')), 30000)
+            );
+
+            try {
+                const fetchPromise = fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: message,
+                        history: conversationHistory,
+                        language: currentLanguage
+                    })
+                });
+
+                // Race the fetch against the 60s timeout
+                const response = await Promise.race([fetchPromise, timeoutPromise]);
+
+                if (!response.ok) throw new Error('API error');
+
+                const data = await response.json();
+                typingIndicator.style.display = 'none';
+                addMessage(data.answer, 'ai');
+                conversationHistory = data.history;
+
+                // Increment question count
+                let count = parseInt(sessionStorage.getItem('chat_count') || '0');
+                sessionStorage.setItem('chat_count', (count + 1).toString());
+            } catch (error) {
+                console.error(error);
+                typingIndicator.style.display = 'none';
+
+                let errorMsg;
+                if (error.message === 'TIMEOUT') {
+                    errorMsg = currentLanguage === '中文'
+                        ? "抱歉让您久等了，似乎网络连接有些问题，请稍后再试。"
+                        : "Sorry for waiting long time, looks like we have network issue, please try again later.";
+                } else {
+                    errorMsg = currentLanguage === '中文'
+                        ? "抱歉，目前服务连接出现问题。请稍后再试。"
+                        : "I'm sorry, I'm having trouble connecting to the service right now. Please try again later.";
+                }
+                addMessage(errorMsg, 'ai');
+            }
+        }
+
+        sendBtn.addEventListener('click', () => sendMessage());
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+
+</html>

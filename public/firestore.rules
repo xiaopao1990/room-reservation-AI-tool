@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper: Check if user is an admin
+    function isAdmin() {
+      // Use exists() to prevent error if the document isn't there yet
+      return exists(/databases/$(database)/documents/userRoles/$(request.auth.uid)) && 
+             get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Helper: Check if user is authenticated
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    // 1. Settings Collection
+    match /settings/access {
+      allow read: if false;
+      allow write: if false;
+    }
+
+    // 2. User Roles Collection
+    match /userRoles/{userId} {
+      // Users can always read their own record. Admins can read any record.
+      allow read: if isAuth() && (request.auth.uid == userId || isAdmin());
+      
+      // Allow create OR update if the passcode in the request matches the database secret.
+      // This allows both first-time login and re-registering if session is cleared.
+      allow create, update: if isAuth() && request.auth.uid == userId && (
+        (request.resource.data.role == 'user' && request.resource.data.passcode == get(/databases/$(database)/documents/settings/access).data.passcode) ||
+        (request.resource.data.role == 'admin' && request.resource.data.passcode == get(/databases/$(database)/documents/settings/access).data.adminPasscode)
+      );
+      
+      allow delete: if false;
+    }
+
+    // 3. Floors Collection
+    match /floors/{floorId} {
+      allow read: if isAuth();
+      allow write: if isAuth() && isAdmin();
+    }
+
+    // 4. Reservations Collection
+    match /reservations/{resId} {
+      allow read: if isAuth();
+      
+      // Create: Users can only create for themselves and set status 'approved'
+      allow create: if isAuth() && 
+                    request.resource.data.userId == request.auth.uid &&
+                    request.resource.data.status == 'approved';
+      
+      // Update: 
+      // - Users can only edit THEIR OWN reservations
+      // - Admins can edit anything
+      allow update: if isAuth() && (
+        (resource.data.userId == request.auth.uid) ||
+        isAdmin()
+      );
+      
+      // Delete: Only admins can delete
+      allow delete: if isAuth() && isAdmin();
+    }
+  }
+}

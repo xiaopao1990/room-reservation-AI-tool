@@ -1,0 +1,31 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "prompts/**",
+      "README.md"
+    ],
+    "cleanUrls": true,
+    "rewrites": [
+      {
+        "source": "/management",
+        "destination": "/management.html"
+      },
+      {
+        "source": "/summary",
+        "destination": "/summary.html"
+      },
+      {
+        "source": "/admin-auth",
+        "destination": "/admin-auth.html"
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

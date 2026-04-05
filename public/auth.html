@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4C Room Reservation - Login</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <h1>4C Room Reservation</h1>
+            <p class="auth-subtitle">Please enter the access code</p>
+
+            <form id="auth-form">
+                <div class="form-group">
+                    <input type="password" id="passcode-input" placeholder="Enter passcode" autocomplete="off" required>
+                </div>
+
+                <div id="error-message" class="error-message"></div>
+
+                <button type="submit" class="auth-button">Access</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+
+    <!-- Firebase Config -->
+    <script src="js/config/firebaseConfig.js"></script>
+
+    <!-- Auth Script -->
+    <script src="js/auth.js"></script>
+</body>
+
+</html>

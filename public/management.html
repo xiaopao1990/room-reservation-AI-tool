@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4C Room Reservation - Management</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/components.css">
+    <script>
+        // Immediate admin auth check
+        (function () {
+            const authenticated = sessionStorage.getItem('adminAuthenticated');
+            const authTime = sessionStorage.getItem('adminAuthTime');
+            let isAuthValid = authenticated === 'true';
+
+            if (isAuthValid && authTime) {
+                const now = Date.now();
+                const sessionAge = now - parseInt(authTime);
+                const maxAge = 24 * 60 * 60 * 1000; // 24 hours
+                if (sessionAge > maxAge) isAuthValid = false;
+            }
+
+            if (!isAuthValid) {
+                window.location.href = 'admin-auth.html?redirect=management.html';
+            }
+        })();
+    </script>
+</head>
+
+<body>
+    <div class="app-container" style="display: none;">
+        <header class="app-header">
+            <h1>4C Room Reservation - Management</h1>
+            <div class="header-actions">
+                <button id="lang-toggle" class="language-toggle">
+                    <span id="lang-label">中文</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <!-- Scheduler View (always visible) -->
+            <section id="scheduler-view" class="scheduler-view-section">
+                <!-- Scheduler Toolbar -->
+                <div class="scheduler-toolbar" id="scheduler-toolbar">
+                    <div class="toolbar-group">
+                        <label for="toolbar-floor-select">Floor:</label>
+                        <select id="toolbar-floor-select" class="toolbar-select"></select>
+                    </div>
+                    <div class="toolbar-group">
+                        <label for="toolbar-date-input">Date:</label>
+                        <input type="date" id="toolbar-date-input" class="toolbar-input">
+                    </div>
+                </div>
+
+                <!-- Capacity Filter -->
+                <div class="filter-bar">
+                    <div id="capacity-filter-container"></div>
+                </div>
+
+                <!-- Dynamic Floor Map -->
+                <div class="scheduler-map-container mb-md" style="display: none;">
+                    <img id="scheduler-floor-map" src="" alt="Floor Map" class="responsive-map">
+                </div>
+
+                <!-- Scheduler Table -->
+                <div id="scheduler-table-container" class="scheduler-container"></div>
+            </section>
+
+            <!-- Success Message -->
+            <div id="success-message" class="success-message" style="display: none;"></div>
+        </main>
+    </div>
+
+    <!-- Reservation Modal (for creating new reservations) -->
+    <div id="reservation-modal" class="modal">
+        <div id="reservation-content" class="modal-content"></div>
+    </div>
+
+    <!-- View Reservation Modal -->
+    <div id="view-reservation-modal" class="modal">
+        <div id="view-reservation-content" class="modal-content"></div>
+    </div>
+
+    <!-- Edit Reservation Modal -->
+    <div id="edit-reservation-modal" class="modal">
+        <div id="edit-reservation-content" class="modal-content"></div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmation-modal" class="modal">
+        <div id="confirmation-content" class="modal-content"></div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+
+    <!-- Firebase Config -->
+    <script src="js/config/firebaseConfig.js"></script>
+
+    <!-- Utilities -->
+    <script src="js/utils/i18n.js"></script>
+    <script src="js/utils/timeUtils.js"></script>
+    <script src="js/utils/validation.js"></script>
+
+    <!-- Services -->
+    <script src="js/services/firestoreService.js"></script>
+
+    <!-- Components -->
+    <script src="js/components/CapacityFilter.js"></script>
+    <script src="js/components/SchedulerTable.js"></script>
+    <script src="js/components/ReservationModal.js"></script>
+    <script src="js/components/ConfirmationModal.js"></script>
+    <script src="js/components/ViewReservationModal.js"></script>
+    <script src="js/components/EditReservationModal.js"></script>
+
+    <!-- Main App Logic -->
+    <script src="js/management.js"></script>
+</body>
+
+</html>

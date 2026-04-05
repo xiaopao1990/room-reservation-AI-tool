@@ -1,0 +1,9 @@
+.git
+.DS_Store
+node_modules
+.vscode
+.idea
+firebase.json
+.firebaserc
+.agent
+/Users/xiong/.gemini

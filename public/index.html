@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="4C Room Reservation System">
+    <title>4C Room Reservation System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/components.css">
+    <script>
+        // Immediate auth check to prevent flash
+        (function () {
+            const authenticated = sessionStorage.getItem('authenticated');
+            const authTime = sessionStorage.getItem('authTime');
+            let isAuthValid = authenticated === 'true';
+
+            if (isAuthValid && authTime) {
+                const now = Date.now();
+                const sessionAge = now - parseInt(authTime);
+                const maxAge = 24 * 60 * 60 * 1000; // 24 hours
+                if (sessionAge > maxAge) isAuthValid = false;
+            }
+
+            if (!isAuthValid) {
+                window.location.href = 'auth.html';
+            }
+        })();
+    </script>
+</head>
+
+<body>
+    <div class="app-wrapper">
+        <div class="app-container" style="display: none;">
+            <header class="app-header">
+                <h1 id="app-title" data-i18n="appTitle">4C Room Reservation</h1>
+                <div class="header-actions">
+                    <button id="ai-toggle" class="ai-toggle-button">AI Assistant</button>
+                    <button id="lang-toggle" class="language-toggle">
+                        <span id="lang-label">中文</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="app-main">
+                <!-- Floor Selection (hidden per user request) -->
+                <section id="floor-selection" class="floor-selection-section" style="display: none;">
+                    <h2 id="floor-selection-title"></h2>
+                    <div id="floor-selector-container"></div>
+                    <!-- Overall Map -->
+                    <div class="floor-map-container mt-lg">
+                        <img src="map/church_map_all.png" alt="Church Map" class="responsive-map">
+                    </div>
+                </section>
+
+                <!-- Date Selection (hidden initially) -->
+                <section id="date-selection" class="date-selection-section" style="display: none;">
+                    <h2 id="date-selection-title"></h2>
+                    <div id="date-picker-container"></div>
+                </section>
+
+                <!-- Scheduler View (shown by default) -->
+                <section id="scheduler-view" class="scheduler-view-section">
+                    <!-- Scheduler Toolbar (Change Floor/Date) -->
+                    <div class="scheduler-toolbar" id="scheduler-toolbar">
+                        <div class="toolbar-group">
+                            <label for="toolbar-floor-select" data-i18n="selectBuilding"
+                                style="margin-right: var(--spacing-sm); font-weight: 600; white-space: nowrap;"></label>
+                            <select id="toolbar-floor-select" class="toolbar-select"></select>
+                        </div>
+                        <div class="toolbar-group">
+                            <label for="toolbar-date-input" data-i18n="selectDate"
+                                style="margin-right: var(--spacing-sm); font-weight: 600; white-space: nowrap;"></label>
+                            <input type="date" id="toolbar-date-input" class="toolbar-input">
+                        </div>
+                        <!-- Multi-Room Toggle -->
+                        <div class="toolbar-group" style="flex: 0 0 auto; margin-left: auto;">
+                            <label class="toggle-switch"
+                                style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                <input type="checkbox" id="multi-room-toggle">
+                                <span class="slider round"
+                                    style="position: relative; display: inline-block; width: 40px; height: 20px;"></span>
+                                <span data-i18n="multiRoomMode" style="font-size: 14px; font-weight: 500;">Multi-Room</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Capacity Filter -->
+                    <div class="filter-bar">
+                        <div id="capacity-filter-container"></div>
+                    </div>
+
+                    <!-- Dynamic Floor Map -->
+                    <div id="scheduler-map-container" class="scheduler-map-container mb-md"
+                        style="display: flex; gap: var(--spacing-md); flex-wrap: wrap; justify-content: center;">
+                        <img id="scheduler-floor-map" src="map/church_map_all.png" alt="Floor Map" class="responsive-map"
+                            style="max-width: 60%; height: auto;">
+                    </div>
+
+                    <!-- Scheduler Table -->
+                    <div id="scheduler-table-container" class="scheduler-container"></div>
+                </section>
+            </main>
+
+            <!-- Reservation Modal -->
+            <div id="reservation-modal" class="modal-overlay" style="display: none;">
+                <div class="modal-content" id="reservation-modal-content"></div>
+            </div>
+
+            <!-- Confirmation Modal -->
+            <div id="confirmation-modal" class="modal-overlay" style="display: none;">
+                <div class="modal-content" id="confirmation-modal-content"></div>
+            </div>
+
+            <!-- Success Message -->
+            <div id="success-message" class="success-message" style="display: none;"></div>
+        </div>
+        
+        <aside id="ai-sidebar" class="ai-sidebar">
+            <iframe src="aichat/index.html"></iframe>
+        </aside>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+
+    <script src="js/config/firebaseConfig.js"></script>
+    <script src="js/utils/i18n.js"></script>
+    <script src="js/utils/timeUtils.js"></script>
+    <script src="js/utils/validation.js"></script>
+    <script src="js/data/mockData.js"></script>
+    <script src="js/services/firestoreService.js"></script>
+
+    <script src="js/components/FloorSelector.js"></script>
+    <script src="js/components/DatePicker.js"></script>
+    <script src="js/components/CapacityFilter.js"></script>
+    <script src="js/components/SchedulerTable.js"></script>
+    <script src="js/components/ReservationModal.js"></script>
+    <script src="js/components/ConfirmationModal.js"></script>
+
+    <script src="js/main.js"></script>
+</body>
+
+</html>
