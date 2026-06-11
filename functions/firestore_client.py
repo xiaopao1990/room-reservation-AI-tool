@@ -17,7 +17,7 @@ ssl._create_default_https_context = ssl._create_unverified_context
 # ============================================================
 # Firebase Configuration
 # ============================================================
-FIREBASE_API_KEY = "AIzaSyA_j8p0UUTtD6ExnfNGFOQzn-TZiDccsTY"
+FIREBASE_API_KEY = "YOUR_FIREBASE_API_KEY"
 FIREBASE_PROJECT_ID = "crr-38ff7"
 FIRESTORE_DB = "(default)"
 

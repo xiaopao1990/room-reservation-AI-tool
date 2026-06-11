@@ -58,5 +58,18 @@ Visit `http://localhost:8083`. Note: AI features require communication with the 
 - **Template Source**: `room-reservation-AI-tool`
 - **GitHub**: https://github.com/4cMT/room-reservation-AI-tool.git
 
+## 📸 Usage Examples
+
+Below are screenshots demonstrating the usage of the AI assistant:
+
+### 1. AI Assistant Sidebar View
+![AI Assistant Sidebar](screenshots/AIToolView.png)
+
+### 2. Booking View
+![Booking View](screenshots/bookView.png)
+
+### 3. Room Reservation Table
+![Room Reservation Table](screenshots/bookTable.png)
+
 ---
 *Created with 💙 for 4C Church*
